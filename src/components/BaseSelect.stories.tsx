@@ -1,12 +1,19 @@
 import React from 'react'
+import type { Meta, StoryFn } from '@storybook/react'
 import BaseSelect from './BaseSelect'
 
-export default {
+const meta: Meta<typeof BaseSelect> = {
   title: 'Components/BaseSelect',
   component: BaseSelect,
 }
 
-const Template = (args) => <div style={{ width: 320 }}><BaseSelect {...args} /></div>
+export default meta
+
+const Template: StoryFn<typeof BaseSelect> = (args) => (
+  <div style={{ width: 320 }}>
+    <BaseSelect {...args} />
+  </div>
+)
 
 export const Default = Template.bind({})
 Default.args = {

@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Box, Grid, Typography, Button, Chip } from '@mui/material'
+import { Box, Grid, Typography, Button } from '@mui/material'
 import BrandSelect from './components/BrandSelect'
 import DepartmentSelect from './components/DepartmentSelect'
 import ClassSelect from './components/ClassSelect'
@@ -12,24 +12,41 @@ import SeasonalitySelect from './components/SeasonalitySelect'
 import SeasonCodeSelect from './components/SeasonCodeSelect'
 import TableResults from './components/TableResults'
 
-export default function App() {
-  const [brandValue, setBrandValue] = useState('primark')
-  const [departmentValue, setDepartmentValue] = useState('')
-  const [classValue, setClassValue] = useState('')
-  const [subClassValue, setSubClassValue] = useState('')
-  const [optionValue, setOptionValue] = useState('')
-  const [countryValue, setCountryValue] = useState('')
-  const [productLabel, setProductLabel] = useState('')
-  const [story, setStory] = useState('')
-  const [seasonality, setSeasonality] = useState('')
-  const [seasonCode, setSeasonCode] = useState('')
+/**
+ * Type for a single row displayed in the results table.
+ * Adjust fields/types below to match the actual TableResults prop expectations.
+ */
+type DemoRow = {
+  optionName: string
+  location: string
+  locationName: string
+  forecastModel: string
+  alpha: number
+  beta: number
+  gamma: number
+  autoTune: boolean
+  enableForecast: boolean
+  enableAutoPublish: boolean
+}
 
-  const [showTable, setShowTable] = useState(false)
-  const [tableRows, setTableRows] = useState([])
+export default function App(): JSX.Element {
+  const [brandValue, setBrandValue] = useState<string>('primark')
+  const [departmentValue, setDepartmentValue] = useState<string>('')
+  const [classValue, setClassValue] = useState<string>('')
+  const [subClassValue, setSubClassValue] = useState<string>('')
+  const [optionValue, setOptionValue] = useState<string>('')
+  const [countryValue, setCountryValue] = useState<string>('')
+  const [productLabel, setProductLabel] = useState<string>('')
+  const [story, setStory] = useState<string>('')
+  const [seasonality, setSeasonality] = useState<string>('')
+  const [seasonCode, setSeasonCode] = useState<string>('')
 
-  const clearBrand = () => setBrandValue('')
+  const [showTable, setShowTable] = useState<boolean>(false)
+  const [tableRows, setTableRows] = useState<DemoRow[]>([])
 
-  const onApply = () => {
+  const clearBrand = (): void => setBrandValue('')
+
+  const onApply = (): void => {
     const payload = {
       brandValue,
       departmentValue,
@@ -45,7 +62,7 @@ export default function App() {
 
     // For demo purposes we build a few sample rows derived from the payload.
     // In a real app you would fetch data from an API using the payload as filters.
-    const demoRows = [
+    const demoRows: DemoRow[] = [
       {
         optionName:
           `${payload.brandValue || 'Unknown'}_${payload.optionValue || 'OPT1'} - SAMPLE A`,
@@ -91,6 +108,7 @@ export default function App() {
     setShowTable(true)
 
     // keep logging for debugging/demo
+    // eslint-disable-next-line no-console
     console.log('Apply Payload:', payload)
   }
 
@@ -107,50 +125,44 @@ export default function App() {
 
         <Grid container spacing={2} alignItems="center">
           <Grid item xs={12} md={2}>
-            {/* {brandValue ? (
-              <Chip
-                label={brandValue.charAt(0).toUpperCase() + brandValue.slice(1)}
-                onDelete={clearBrand}
-              />
-            ) : (
-            )} */}
-            <BrandSelect value={brandValue} onChange={(e) => setBrandValue(e.target.value)} />
+            {/* If you want to show a Chip for the selected brand, you can re-enable and type it appropriately. */}
+            <BrandSelect value={brandValue} onChange={(e: any) => setBrandValue(e.target.value)} />
           </Grid>
 
           <Grid item xs={12} sm={6} md={2}>
-            <DepartmentSelect value={departmentValue} onChange={(e) => setDepartmentValue(e.target.value)} />
+            <DepartmentSelect value={departmentValue} onChange={(e: any) => setDepartmentValue(e.target.value)} />
           </Grid>
 
           <Grid item xs={12} sm={6} md={2}>
-            <ClassSelect value={classValue} onChange={(e) => setClassValue(e.target.value)} />
+            <ClassSelect value={classValue} onChange={(e: any) => setClassValue(e.target.value)} />
           </Grid>
 
           <Grid item xs={12} sm={6} md={2}>
-            <SubClassSelect value={subClassValue} onChange={(e) => setSubClassValue(e.target.value)} />
+            <SubClassSelect value={subClassValue} onChange={(e: any) => setSubClassValue(e.target.value)} />
           </Grid>
 
           <Grid item xs={12} sm={6} md={2}>
-            <OptionSelect value={optionValue} onChange={(e) => setOptionValue(e.target.value)} />
+            <OptionSelect value={optionValue} onChange={(e: any) => setOptionValue(e.target.value)} />
           </Grid>
 
           <Grid item xs={12} sm={6} md={2}>
-            <CountrySelect value={countryValue} onChange={(e) => setCountryValue(e.target.value)} />
+            <CountrySelect value={countryValue} onChange={(e: any) => setCountryValue(e.target.value)} />
           </Grid>
 
           <Grid item xs={12} md={2}>
-            <ProductLabelSelect value={productLabel} onChange={(e) => setProductLabel(e.target.value)} />
+            <ProductLabelSelect value={productLabel} onChange={(e: any) => setProductLabel(e.target.value)} />
           </Grid>
 
           <Grid item xs={12} md={2}>
-            <StorySelect value={story} onChange={(e) => setStory(e.target.value)} />
+            <StorySelect value={story} onChange={(e: any) => setStory(e.target.value)} />
           </Grid>
 
           <Grid item xs={12} md={2}>
-            <SeasonalitySelect value={seasonality} onChange={(e) => setSeasonality(e.target.value)} />
+            <SeasonalitySelect value={seasonality} onChange={(e: any) => setSeasonality(e.target.value)} />
           </Grid>
 
           <Grid item xs={12} md={2}>
-            <SeasonCodeSelect value={seasonCode} onChange={(e) => setSeasonCode(e.target.value)} />
+            <SeasonCodeSelect value={seasonCode} onChange={(e: any) => setSeasonCode(e.target.value)} />
           </Grid>
 
           <Grid item xs={12} md={1}>

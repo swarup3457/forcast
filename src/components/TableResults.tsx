@@ -1,4 +1,5 @@
-import React from 'react'
+// TableResults.tsx
+import React, { useEffect, useState } from 'react'
 import {
   Table,
   TableBody,
@@ -9,11 +10,27 @@ import {
   Paper,
   Box,
   Typography,
-  Switch,
-  IconButton,
 } from '@mui/material'
 import OpenInFullIcon from '@mui/icons-material/OpenInFull'
 import YesNoSelect from './YesNoSelect'
+
+export type DemoRow = {
+  optionName: string
+  location: string
+  locationName: string
+  forecastModel: string
+  alpha: number
+  beta: number
+  gamma: number
+  autoTune: boolean
+  enableForecast: boolean
+  enableAutoPublish: boolean
+}
+
+export type TableResultsProps = {
+  rows?: DemoRow[]
+  title?: string
+}
 
 /**
  * TableResults
@@ -21,7 +38,18 @@ import YesNoSelect from './YesNoSelect'
  * - rows: array of objects to render
  * - title: optional title shown on top-left (like 'Detach')
  */
-export default function TableResults({ rows = [], title = 'Detach' }) {
+export default function TableResults({
+  rows = [],
+  title = 'Detach',
+}: TableResultsProps): JSX.Element {
+  // keep a local copy so the table can update entries (e.g. enableForecast)
+  const [localRows, setLocalRows] = useState<DemoRow[]>(rows)
+
+  // Keep localRows in sync when parent sends new rows
+  useEffect(() => {
+    setLocalRows(rows)
+  }, [rows])
+
   // columns inferred from screenshot
   const columns = [
     { id: 'optionName', label: 'Option Name', minWidth: 300 },
@@ -34,7 +62,7 @@ export default function TableResults({ rows = [], title = 'Detach' }) {
     { id: 'autoTune', label: 'Auto Tune Switch', minWidth: 140, align: 'center' },
     { id: 'enableForecast', label: 'Enable Forecast', minWidth: 140, align: 'center' },
     { id: 'enableAutoPublish', label: 'Enable Auto Publish', minWidth: 160, align: 'center' },
-  ]
+  ] as const
 
   return (
     <Box sx={{ mt: 3 }}>
@@ -44,7 +72,7 @@ export default function TableResults({ rows = [], title = 'Detach' }) {
           <OpenInFullIcon fontSize="small" />
           <Typography variant="subtitle2">{title}</Typography>
         </Box>
-        <Typography variant="caption">{rows.length} out of {rows.length} records</Typography>
+        <Typography variant="caption">{localRows.length} out of {localRows.length} records</Typography>
       </Box>
 
       {/* scroll container: horizontal when table is wider than screen */}
@@ -58,7 +86,7 @@ export default function TableResults({ rows = [], title = 'Detach' }) {
                 {columns.map((col) => (
                   <TableCell
                     key={col.id}
-                    align={col.align || 'left'}
+                    align={(col as any).align || 'left'}
                     sx={{
                       backgroundColor: '#2f9be6',
                       color: 'white',
@@ -74,7 +102,7 @@ export default function TableResults({ rows = [], title = 'Detach' }) {
             </TableHead>
 
             <TableBody>
-              {rows.map((row, idx) => (
+              {localRows.map((row, idx) => (
                 <TableRow hover key={idx}>
                   <TableCell />
                   <TableCell sx={{ whiteSpace: 'nowrap' }}>{row.optionName}</TableCell>
@@ -104,21 +132,19 @@ export default function TableResults({ rows = [], title = 'Detach' }) {
                     <Typography variant="body2">{row.autoTune ? 'Yes' : 'No'}</Typography>
                   </TableCell>
 
-                 <TableCell align="center" sx={{ minWidth: 140 }}>
-  <YesNoSelect
-    value={row.enableForecast}
-    onChange={(e) => {
-      const updatedValue = e.target.value
-
-      setRows((prevRows) =>
-        prevRows.map((r, i) =>
-          i === idx ? { ...r, enableForecast: updatedValue } : r
-        )
-      )
-    }}
-  />
-</TableCell>
-
+                  <TableCell align="center" sx={{ minWidth: 140 }}>
+                    {/* YesNoSelect now calls onChange(newValue: true|false|'') */}
+                    <YesNoSelect
+                      value={row.enableForecast}
+                      onChange={(newValue) => {
+                        setLocalRows((prevRows) =>
+                          prevRows.map((r, i) =>
+                            i === idx ? { ...r, enableForecast: newValue === '' ? false : newValue } : r
+                          )
+                        )
+                      }}
+                    />
+                  </TableCell>
 
                   <TableCell align="center">
                     <Typography variant="body2">{row.enableAutoPublish ? 'Yes' : 'No'}</Typography>
@@ -126,7 +152,7 @@ export default function TableResults({ rows = [], title = 'Detach' }) {
                 </TableRow>
               ))}
 
-              {rows.length === 0 && (
+              {localRows.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={columns.length + 1} align="center" sx={{ py: 6 }}>
                     No records to show

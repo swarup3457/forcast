@@ -1,12 +1,16 @@
+// TableResults.stories.tsx
 import React from 'react'
-import TableResults from './TableResults'
+import type { Meta } from '@storybook/react'
+import TableResults, { DemoRow } from './TableResults'
 
-export default {
+const meta: Meta<typeof TableResults> = {
   title: 'Components/TableResults',
   component: TableResults,
 }
 
-const sampleRows = [
+export default meta
+
+const sampleRows: DemoRow[] = [
   {
     optionName: '270003505_HC00276217 - FLIPFLOP BEAUTY',
     location: '32049',
